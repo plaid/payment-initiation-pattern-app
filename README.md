@@ -27,7 +27,7 @@ Plaid Pattern apps are provided for illustrative purposes and are not meant to b
    ```
    Update the `.env` file with your [Plaid API keys][plaid-keys].
 
-1. Verify Payment Initiation is enabled for your client ID through the Plaid Developer Dashboard in [Sandbox](https://dashboard.plaid.com/overview/sandbox) and/or [Production](https://dashboard.plaid.com/team/products). If it is not enabled, contact your Plaid Account Executive or Account Manager.
+1. Payment Initiation is enabled in Sandbox by default. To use it in Production, check the [Products page](https://dashboard.plaid.com/settings/team/products) in the Dashboard. If it isn't enabled, contact your Plaid Account Executive or Account Manager.
 
 1. Make sure PostgreSQL is running.
    ```shell
@@ -134,7 +134,7 @@ The database is automatically initialized on the first `make start` if the table
 
 ## Troubleshooting
 
-**Port already in use**: Check what's using the port with `lsof -i :5001` and either stop that process or change the `PORT` in your `.env` file.
+**Port already in use**: Check what's using the port with `lsof -i :5001` and stop that process. The client proxy (`client/vite.config.ts`), `make stop`, and the ngrok instructions all assume port 5001.
 
 **PostgreSQL connection refused**: Make sure PostgreSQL is running (`brew services list`). If you installed it via Homebrew, start it with `brew services start postgresql@16`.
 
@@ -181,11 +181,13 @@ mkcert localhost
 This creates `localhost.pem` and `localhost-key.pem` in the client folder. Then update `client/vite.config.ts` to add HTTPS configuration to the server options:
 
 ```typescript
+import fs from 'fs';
+
 server: {
   port: 3002,
   https: {
-    key: './localhost-key.pem',
-    cert: './localhost.pem',
+    key: fs.readFileSync('localhost-key.pem'),
+    cert: fs.readFileSync('localhost.pem'),
   },
   // ... proxy config
 }
