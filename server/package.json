@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@hapi/boom": "^10.0.1",
-    "axios": "^1.15.2",
     "debug": "^4.4.3",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
@@ -18,7 +17,7 @@
     "node-fetch": "^2.7.0",
     "pg": "^8.18.0",
     "pg-format": "^1.0.4",
-    "plaid": "^48.0.0",
+    "plaid": "^53.0.0",
     "socket.io": "^4.8.3"
   },
   "overrides": {

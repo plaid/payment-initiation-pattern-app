@@ -34,15 +34,15 @@ const getVerificationKey = async keyId => {
    * Cache the in-flight promise, not just the resolved key, so a burst of
    * webhooks for a kid we haven't seen yet (e.g. right after Plaid rotates
    * its signing key) share one fetch instead of each firing their own
-   * webhookVerificationKeyGet call.
+   * /webhook_verification_key/get call.
    */
   if (cached instanceof Promise) {
     return cached;
   }
 
-  const keyPromise = plaid
-    .webhookVerificationKeyGet({ key_id: keyId })
-    .then(response => response.data.key)
+  const keyPromise = plaid.webhook
+    .getVerificationKey({ key_id: keyId })
+    .then(response => response.key)
     .catch(err => {
       // Allow a later request to retry fetching this key if this attempt failed.
       keyCache.delete(keyId);

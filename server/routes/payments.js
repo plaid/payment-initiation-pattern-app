@@ -26,8 +26,8 @@ const userIdToLinkTokenMapping = new Map();
 
 /**
  * The recipient in this demo is a single fixed beneficiary account, so its
- * details never change between payments. Calling paymentInitiationRecipientCreate
- * on every payment would just create a redundant recipient for the same
+ * details never change between payments. Calling
+ * /payment_initiation/recipient/create on every payment would just create a redundant recipient for the same
  * beneficiary each time, so we create it once and reuse the resulting
  * recipient_id. A real integration would persist this in its database rather
  * than in memory.
@@ -39,12 +39,12 @@ const getOrCreateRecipientId = () => {
      * Read more about the payment_initiation/recipient/create endpoint:
      * https://plaid.com/docs/api/products/payment-initiation/#payment_initiationrecipientcreate
      */
-    recipientIdPromise = plaid
-      .paymentInitiationRecipientCreate({
+    recipientIdPromise = plaid.paymentInitiation
+      .createRecipient({
         name: COMPANY_NAME, // The beneficiary of the bank account. This will be displayed on the Link UI.
         iban: 'NL06INGB5632579034', // non-existent example IBAN. In the UK provide "bacs" instead.
       })
-      .then(response => response.data.recipient_id)
+      .then(response => response.recipient_id)
       .catch(err => {
         // Allow a later request to retry creating the recipient if this attempt failed.
         recipientIdPromise = null;
@@ -88,7 +88,7 @@ router.post(
      * Read more about the payment_initiation/payment/create endpoint:
      * https://plaid.com/docs/api/products/payment-initiation/#payment_initiationpaymentcreate
      */
-    const paymentCreateResponse = await plaid.paymentInitiationPaymentCreate({
+    const paymentCreateResponse = await plaid.paymentInitiation.createPayment({
       recipient_id: recipientId,
       amount: {
         currency: 'EUR',
@@ -116,7 +116,7 @@ router.post(
      * Read more about the link/token/create endpoint:
      * https://plaid.com/docs/api/link/#linktokencreate
      */
-    const linkTokenCreateResponse = await plaid.linkTokenCreate({
+    const linkTokenCreateResponse = await plaid.link.createToken({
       client_name: COMPANY_NAME,
       language: 'en', // Supported languages: https://plaid.com/docs/api/link/#link-token-create-request-language
       country_codes: ['GB', 'DE', 'NL'], // Supported countries: https://plaid.com/docs/api/link/#link-token-create-request-country-codes
@@ -136,7 +136,7 @@ router.post(
       },
       products: ['payment_initiation'],
       payment_initiation: {
-        payment_id: paymentCreateResponse.data.payment_id,
+        payment_id: paymentCreateResponse.payment_id,
       },
       /**
        * In certain mobile flows we may need to redirect users to their financial institutions for authorization.
@@ -156,7 +156,7 @@ router.post(
      */
     await createOrder(
       accountId,
-      paymentCreateResponse.data.payment_id,
+      paymentCreateResponse.payment_id,
       paymentReference,
       amountCents
     );
@@ -164,7 +164,7 @@ router.post(
     /**
      * See the comments near the /user_link_token endpoint below to learn why this mapping is maintained.
      */
-    const linkToken = linkTokenCreateResponse.data.link_token;
+    const linkToken = linkTokenCreateResponse.link_token;
     userIdToLinkTokenMapping.set(userId, linkToken);
 
     /**
