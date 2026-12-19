@@ -23,11 +23,20 @@ const PLAID_SECRET =
 // emits each request and successful response on plaidTraffic.
 const plaidTraffic = new EventEmitter();
 
+// Logging failures are swallowed so they can never fail the Plaid call itself.
+const emitSafely = (event, getPayload) =>
+  Promise.resolve()
+    .then(getPayload)
+    .then(payload => plaidTraffic.emit(event, payload))
+    .catch(err => console.error(`Failed to log Plaid ${event}:`, err));
+
 const loggingFetch = async (url, init) => {
-  plaidTraffic.emit('request', { url: String(url), data: init.body });
+  await emitSafely('request', () => ({ url: String(url), data: init.body }));
   const response = await fetch(url, init);
   if (response.ok) {
-    plaidTraffic.emit('response', { data: await response.clone().json() });
+    await emitSafely('response', async () => ({
+      data: await response.clone().json(),
+    }));
   }
   return response;
 };
