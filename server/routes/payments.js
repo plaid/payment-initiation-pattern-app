@@ -56,8 +56,8 @@ const getOrCreateRecipientId = () => {
 
 const getPlaidUserId = async userId => {
   const response = await plaid.user.create({
-    client_user_id: `${userId}`, // The new User APIs return the existing user_id for a repeated client_user_id.
-    // Lets clients on the legacy User APIs create a user_id that Payment Initiation accepts. Their existing users are unaffected.
+    client_user_id: `${userId}`,
+    // Only clients on the legacy User APIs need this; omit it otherwise. It's set here so the sample works for every client.
     with_upgraded_user: true,
     identity: {
       // Sample values. A real integration would provide the payer's actual name and email or phone number.
