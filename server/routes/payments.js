@@ -55,6 +55,37 @@ const getOrCreateRecipientId = () => {
 };
 
 /**
+ * Payment Initiation requires a Plaid user_id (representing the payer) for
+ * new Plaid clients, and treats it as optional for existing ones. Clients on
+ * the new User APIs get a user_id back from /user/create. Clients on the
+ * legacy User APIs either get an error (the `identity` field is unsupported)
+ * or a user_token, and their legacy user_id is rejected by
+ * /payment_initiation/payment/create, so for them we return null and create
+ * the payment without one.
+ *
+ * Read more about the user/create endpoint:
+ * https://plaid.com/docs/api/users/#usercreate
+ */
+const getPlaidUserId = async userId => {
+  try {
+    const response = await plaid.user.create({
+      client_user_id: `${userId}`, // The new User APIs return the existing user_id for a repeated client_user_id.
+      identity: {
+        // Sample values. A real integration would provide the payer's actual name and email or phone number.
+        name: { given_name: 'Jane', family_name: 'Doe' },
+        emails: [{ data: 'jane.doe@example.com', primary: true }],
+      },
+    });
+    return response.user_token == null ? response.user_id : null;
+  } catch (err) {
+    console.log(
+      `/user/create failed, creating the payment without a user_id: ${err.message}`
+    );
+    return null;
+  }
+};
+
+/**
  * @desc This endpoint creates the resources required to initiate a payment with Plaid. It returns a link token which is used by the client to initiate Link.
  * This endpoint also creates a payment "order" which is used to manage payment reconciliation.
  */
@@ -78,6 +109,7 @@ router.post(
     const paymentReference = `account${accountId}`;
 
     const recipientId = await getOrCreateRecipientId();
+    const plaidUserId = await getPlaidUserId(userId);
 
     /**
      * Plaid recommends using integers for arithmetic operations as accuracy might be lost when using floats.
@@ -102,6 +134,7 @@ router.post(
        * It may appear on the end user's bank statement, and can be used for payments reconciliation.
        */
       reference: paymentReference,
+      ...(plaidUserId && { user_id: plaidUserId }),
     });
 
     /**
@@ -134,6 +167,7 @@ router.post(
          * phone_number_verified_time: '',
          * */
       },
+      ...(plaidUserId && { user_id: plaidUserId }),
       products: ['payment_initiation'],
       payment_initiation: {
         payment_id: paymentCreateResponse.payment_id,
