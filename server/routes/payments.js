@@ -56,12 +56,12 @@ const getOrCreateRecipientId = () => {
 };
 
 /**
- * Returns a user_id for the payment, or null for legacy User APIs clients,
- * which Payment Initiation doesn't require one from.
+ * Gets a user_id for the payment. New Payment Initiation clients must send one.
  *
- * Legacy: called /user/create for Plaid Check or Multi-Item Link before
- * Dec 10, 2025, or for Income Verification before Aug 17, 2026, and hasn't
- * migrated.
+ * Returns null for clients on the legacy User APIs. They can't get a valid
+ * user_id, and they don't need one. A client is on the legacy User APIs if it
+ * called /user/create for Plaid Check or Multi-Item Link before Dec 10, 2025,
+ * or for Income Verification before Aug 17, 2026, and hasn't migrated.
  */
 const getPlaidUserId = async userId => {
   try {
