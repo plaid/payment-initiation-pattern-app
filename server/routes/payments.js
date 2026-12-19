@@ -79,7 +79,9 @@ const getPlaidUserId = async userId => {
     return response.user_token == null ? response.user_id : null;
   } catch (err) {
     console.log(
-      `/user/create failed, creating the payment without a user_id: ${err.message}`
+      `/user/create failed, creating the payment without a user_id: ${
+        (err.body && err.body.error_code) || err.message
+      }`
     );
     return null;
   }
