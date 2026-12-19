@@ -26,8 +26,8 @@ const userIdToLinkTokenMapping = new Map();
 
 /**
  * The recipient in this demo is a single fixed beneficiary account, so its
- * details never change between payments. Calling paymentInitiationRecipientCreate
- * on every payment would just create a redundant recipient for the same
+ * details never change between payments. Calling
+ * /payment_initiation/recipient/create on every payment would just create a redundant recipient for the same
  * beneficiary each time, so we create it once and reuse the resulting
  * recipient_id. A real integration would persist this in its database rather
  * than in memory.
