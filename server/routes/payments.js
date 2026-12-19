@@ -60,7 +60,6 @@ const getPlaidUserId = async userId => {
     // Only clients on the legacy User APIs need this; omit it otherwise. It's set here so the sample works for every client.
     with_upgraded_user: true,
     identity: {
-      // Sample values. A real integration would provide the payer's actual name and email or phone number.
       name: { given_name: 'Jane', family_name: 'Doe' },
       emails: [{ data: 'jane.doe@example.com', primary: true }],
     },
