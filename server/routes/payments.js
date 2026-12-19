@@ -4,6 +4,7 @@
 
 const express = require('express');
 const Boom = require('@hapi/boom');
+const { PlaidError } = require('plaid');
 const { asyncWrapper } = require('../middleware');
 const { plaid } = require('../plaid');
 const { getPublicUrlForBackend } = require('../util');
@@ -55,16 +56,15 @@ const getOrCreateRecipientId = () => {
 };
 
 /**
- * Payment Initiation requires a Plaid user_id (representing the payer) for
- * new Plaid clients, and treats it as optional for existing ones. Clients on
- * the new User APIs get a user_id back from /user/create. Clients on the
- * legacy User APIs either get an error (the `identity` field is unsupported)
- * or a user_token, and their legacy user_id is rejected by
- * /payment_initiation/payment/create, so for them we return null and create
- * the payment without one.
+ * Returns a user_id to send with the payment, or null to send none.
  *
- * Read more about the user/create endpoint:
- * https://plaid.com/docs/api/users/#usercreate
+ * Payment Initiation requires a user_id from clients that began integrating it
+ * after Plaid introduced the requirement. Clients already integrated can omit it.
+ *
+ * The null path exists only for clients on the legacy User APIs, whose
+ * /user/create rejects `identity`. A client is on the legacy User APIs if it
+ * called /user/create for Plaid Check or Multi-Item Link before Dec 10, 2025,
+ * or for Income Verification before Aug 17, 2026, and hasn't migrated.
  */
 const getPlaidUserId = async userId => {
   try {
@@ -78,10 +78,17 @@ const getPlaidUserId = async userId => {
     });
     return response.user_token == null ? response.user_id : null;
   } catch (err) {
+    // Plaid has no dedicated error code for this, so match the message.
+    const isLegacyUserApiClient =
+      err instanceof PlaidError &&
+      err.body &&
+      err.body.error_code === 'INVALID_FIELD' &&
+      /identity/.test(err.body.error_message);
+    if (!isLegacyUserApiClient) {
+      throw err;
+    }
     console.log(
-      `/user/create failed, creating the payment without a user_id: ${
-        (err.body && err.body.error_code) || err.message
-      }`
+      'Legacy User APIs client: creating the payment without a user_id.'
     );
     return null;
   }
