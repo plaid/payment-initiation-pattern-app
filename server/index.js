@@ -17,7 +17,7 @@ const {
   webhooksRouter,
 } = require('./routes');
 const { prettyPrintResponse } = require('./util');
-const { axiosInstance } = require('./plaid');
+const { plaidTraffic } = require('./plaid');
 
 const app = express();
 
@@ -52,7 +52,7 @@ io.on('connection', socket => {
   });
 });
 
-axiosInstance.interceptors.request.use(request => {
+plaidTraffic.on('request', request => {
   io.emit('TERMINAL', {
     data: request.data,
     url: request.url,
@@ -61,10 +61,9 @@ axiosInstance.interceptors.request.use(request => {
     time: Date.now(),
   });
   prettyPrintResponse(request);
-  return request;
 });
 
-axiosInstance.interceptors.response.use(response => {
+plaidTraffic.on('response', response => {
   io.emit('TERMINAL', {
     data: JSON.stringify(response.data, null, 2),
     source: 'BACKEND',
@@ -72,7 +71,6 @@ axiosInstance.interceptors.response.use(response => {
     time: Date.now(),
   });
   prettyPrintResponse(response);
-  return response;
 });
 
 app.use(logger('dev'));
