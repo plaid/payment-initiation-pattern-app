@@ -57,7 +57,7 @@ const getOrCreateRecipientId = () => {
 const getPlaidUserId = async userId => {
   const response = await plaid.user.create({
     client_user_id: `${userId}`,
-    // Only clients on the legacy User APIs need this; omit it otherwise.
+    // with_upgraded_user is only needed by clients on the legacy User APIs.
     // It's set here so the sample works for every client.
     with_upgraded_user: true,
     identity: {
