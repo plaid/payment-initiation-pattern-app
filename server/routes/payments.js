@@ -4,7 +4,6 @@
 
 const express = require('express');
 const Boom = require('@hapi/boom');
-const { PlaidError } = require('plaid');
 const { asyncWrapper } = require('../middleware');
 const { plaid } = require('../plaid');
 const { getPublicUrlForBackend } = require('../util');
@@ -55,40 +54,18 @@ const getOrCreateRecipientId = () => {
   return recipientIdPromise;
 };
 
-/**
- * Gets a user_id for the payment. New Payment Initiation clients must send one.
- *
- * Returns null for clients on the legacy User APIs. They can't get a valid
- * user_id, and they don't need one. A client is on the legacy User APIs if it
- * called /user/create for Plaid Check or Multi-Item Link before Dec 10, 2025,
- * or for Income Verification before Aug 17, 2026, and hasn't migrated.
- */
 const getPlaidUserId = async userId => {
-  try {
-    const response = await plaid.user.create({
-      client_user_id: `${userId}`, // The new User APIs return the existing user_id for a repeated client_user_id.
-      identity: {
-        // Sample values. A real integration would provide the payer's actual name and email or phone number.
-        name: { given_name: 'Jane', family_name: 'Doe' },
-        emails: [{ data: 'jane.doe@example.com', primary: true }],
-      },
-    });
-    return response.user_token == null ? response.user_id : null;
-  } catch (err) {
-    // Plaid has no dedicated error code for this, so match the message.
-    const isLegacyUserApiClient =
-      err instanceof PlaidError &&
-      err.body &&
-      err.body.error_code === 'INVALID_FIELD' &&
-      /identity/.test(err.body.error_message);
-    if (!isLegacyUserApiClient) {
-      throw err;
-    }
-    console.log(
-      'Legacy User APIs client: creating the payment without a user_id.'
-    );
-    return null;
-  }
+  const response = await plaid.user.create({
+    client_user_id: `${userId}`, // The new User APIs return the existing user_id for a repeated client_user_id.
+    // Lets clients on the legacy User APIs create a user_id that Payment Initiation accepts. Their existing users are unaffected.
+    with_upgraded_user: true,
+    identity: {
+      // Sample values. A real integration would provide the payer's actual name and email or phone number.
+      name: { given_name: 'Jane', family_name: 'Doe' },
+      emails: [{ data: 'jane.doe@example.com', primary: true }],
+    },
+  });
+  return response.user_id;
 };
 
 /**
@@ -140,7 +117,7 @@ router.post(
        * It may appear on the end user's bank statement, and can be used for payments reconciliation.
        */
       reference: paymentReference,
-      ...(plaidUserId && { user_id: plaidUserId }),
+      user_id: plaidUserId,
     });
 
     /**
@@ -173,7 +150,7 @@ router.post(
          * phone_number_verified_time: '',
          * */
       },
-      ...(plaidUserId && { user_id: plaidUserId }),
+      user_id: plaidUserId,
       products: ['payment_initiation'],
       payment_initiation: {
         payment_id: paymentCreateResponse.payment_id,
