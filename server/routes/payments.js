@@ -54,6 +54,20 @@ const getOrCreateRecipientId = () => {
   return recipientIdPromise;
 };
 
+const getPlaidUserId = async userId => {
+  const response = await plaid.user.create({
+    client_user_id: `${userId}`,
+    // with_upgraded_user is only needed by clients on the legacy User APIs.
+    // It's set here so the sample works for every client.
+    with_upgraded_user: true,
+    identity: {
+      name: { given_name: 'Jane', family_name: 'Doe' },
+      emails: [{ data: 'jane.doe@example.com', primary: true }],
+    },
+  });
+  return response.user_id;
+};
+
 /**
  * @desc This endpoint creates the resources required to initiate a payment with Plaid. It returns a link token which is used by the client to initiate Link.
  * This endpoint also creates a payment "order" which is used to manage payment reconciliation.
@@ -78,6 +92,7 @@ router.post(
     const paymentReference = `account${accountId}`;
 
     const recipientId = await getOrCreateRecipientId();
+    const plaidUserId = await getPlaidUserId(userId);
 
     /**
      * Plaid recommends using integers for arithmetic operations as accuracy might be lost when using floats.
@@ -102,6 +117,7 @@ router.post(
        * It may appear on the end user's bank statement, and can be used for payments reconciliation.
        */
       reference: paymentReference,
+      user_id: plaidUserId,
     });
 
     /**
@@ -134,6 +150,7 @@ router.post(
          * phone_number_verified_time: '',
          * */
       },
+      user_id: plaidUserId,
       products: ['payment_initiation'],
       payment_initiation: {
         payment_id: paymentCreateResponse.payment_id,
