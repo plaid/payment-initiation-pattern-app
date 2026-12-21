@@ -10,9 +10,11 @@ const {
   retrieveUserByUsername,
 } = require('./users');
 const {
+  reserveOrderId,
   retrieveOrdersByAccountIds,
   createOrder,
   markOrderSucceededByPaymentId,
+  updateOrderAdjustedReferenceByPaymentId,
 } = require('./orders');
 const {
   createPaymentStatusUpdate,
@@ -28,9 +30,11 @@ module.exports = {
   createAccount,
   retrieveAccountsByUserId,
   // orders
+  reserveOrderId,
   createOrder,
   retrieveOrdersByAccountIds,
   markOrderSucceededByPaymentId,
+  updateOrderAdjustedReferenceByPaymentId,
   // payment status updates
   createPaymentStatusUpdate,
   retrievePaymentStatusUpdatesByPaymentIds,

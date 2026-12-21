@@ -11,6 +11,8 @@ export interface OrderType {
   amount: number;
   payment_id: string;
   payment_reference: string;
+  adjusted_reference: string | null;
+  end_to_end_id: string | null;
   payment_succeeded: boolean;
   created_at: string;
   updated_at: string;

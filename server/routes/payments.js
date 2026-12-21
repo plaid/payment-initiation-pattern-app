@@ -8,7 +8,7 @@ const { asyncWrapper } = require('../middleware');
 const { plaid } = require('../plaid');
 const { getPublicUrlForBackend } = require('../util');
 const { retrieveAccountById } = require('../db/queries/accounts');
-const { createOrder } = require('../db/queries');
+const { reserveOrderId, createOrder } = require('../db/queries');
 
 const {
   PLAID_ENV,
@@ -89,7 +89,16 @@ router.post(
       throw Boom.badRequest('Account does not exist.');
     }
     const userId = account.user_id;
-    const paymentReference = `account${accountId}`;
+
+    /**
+     * Use a reference that is unique per payment, so an incoming credit can be
+     * matched back to the payment that created it. We reserve the order ID up
+     * front and build the reference from it. References must be 1-18 letters,
+     * numbers, or spaces. Read more about reconciliation:
+     * https://plaid.com/docs/payment-initiation/reconciliation/
+     */
+    const orderId = await reserveOrderId();
+    const paymentReference = `order${orderId}`;
 
     const recipientId = await getOrCreateRecipientId();
     const plaidUserId = await getPlaidUserId(userId);
@@ -118,6 +127,16 @@ router.post(
        */
       reference: paymentReference,
       user_id: plaidUserId,
+    });
+    const paymentId = paymentCreateResponse.payment_id;
+
+    /**
+     * Read the payment back right away to store the identifiers used for reconciliation.
+     * Read more about the payment_initiation/payment/get endpoint:
+     * https://plaid.com/docs/api/products/payment-initiation/#payment_initiationpaymentget
+     */
+    const paymentGetResponse = await plaid.paymentInitiation.getPayment({
+      payment_id: paymentId,
     });
 
     /**
@@ -153,7 +172,7 @@ router.post(
       user_id: plaidUserId,
       products: ['payment_initiation'],
       payment_initiation: {
-        payment_id: paymentCreateResponse.payment_id,
+        payment_id: paymentId,
       },
       /**
        * In certain mobile flows we may need to redirect users to their financial institutions for authorization.
@@ -172,9 +191,11 @@ router.post(
      * This happens in server/routes/webhooks.js when a PAYMENT_STATUS_UPDATE webhook with payment status PAYMENT_STATUS_INITIATED or PAYMENT_STATUS_EXECUTED comes in.
      */
     await createOrder(
+      orderId,
       accountId,
-      paymentCreateResponse.payment_id,
-      paymentReference,
+      paymentId,
+      paymentGetResponse.reference,
+      paymentGetResponse.end_to_end_id,
       amountCents
     );
 

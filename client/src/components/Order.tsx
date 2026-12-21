@@ -44,6 +44,14 @@ const Order: React.FC<Props> = (props: Props) => {
                 <TableCell>{order.payment_reference}</TableCell>
               </TableRow>
               <TableRow>
+                <TableCell>Adjusted Reference</TableCell>
+                <TableCell>{order.adjusted_reference}</TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell>End-to-end ID</TableCell>
+                <TableCell>{order.end_to_end_id}</TableCell>
+              </TableRow>
+              <TableRow>
                 <TableCell>Payment Initiated</TableCell>
                 <TableCell>
                   {order.payment_succeeded ? 'True' : 'False'}

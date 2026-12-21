@@ -7,6 +7,7 @@ const { asyncWrapper } = require('../middleware');
 const {
   createPaymentStatusUpdate,
   markOrderSucceededByPaymentId,
+  updateOrderAdjustedReferenceByPaymentId,
 } = require('../db/queries');
 const { verifyWebhook } = require('../webhookVerification');
 
@@ -49,8 +50,11 @@ router.post(
      * https://plaid.com/docs/api/products/payment-initiation/#payment_status_update
      */
     if (webhookCode === 'PAYMENT_STATUS_UPDATE') {
-      const { payment_id: paymentId, new_payment_status: paymentStatus } =
-        request.body;
+      const {
+        payment_id: paymentId,
+        new_payment_status: paymentStatus,
+        adjusted_reference: adjustedReference,
+      } = request.body;
       /**
        * It is not strictly required to persist payment status updates themselves but,
        * Plaid recommends doing so for auditability purposes.
@@ -86,6 +90,17 @@ router.post(
          * - server/routes/payments.js
          */
         await markOrderSucceededByPaymentId(paymentId);
+
+        /**
+         * If the payer's bank needed a different reference, adjusted_reference is
+         * what it actually sent, so it's the value to match incoming credits on.
+         */
+        if (adjustedReference) {
+          await updateOrderAdjustedReferenceByPaymentId(
+            paymentId,
+            adjustedReference
+          );
+        }
       }
 
       /**
