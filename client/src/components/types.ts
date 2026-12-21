@@ -11,7 +11,7 @@ export interface OrderType {
   amount: number;
   payment_id: string;
   payment_reference: string;
-  payment_executed: boolean;
+  payment_succeeded: boolean;
   created_at: string;
   updated_at: string;
   payment_status_updates: PaymentStatusUpdate[];

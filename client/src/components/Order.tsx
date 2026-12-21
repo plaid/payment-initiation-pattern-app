@@ -5,7 +5,6 @@ import {
   AlertErrorIcon,
   AlertWarningIcon,
   CheckmarkIcon,
-  InformationIcon,
   TransferIcon,
   UserIcon,
   LockIcon,
@@ -45,9 +44,9 @@ const Order: React.FC<Props> = (props: Props) => {
                 <TableCell>{order.payment_reference}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>Payment Executed</TableCell>
+                <TableCell>Payment Initiated</TableCell>
                 <TableCell>
-                  {order.payment_executed ? 'True' : 'False'}
+                  {order.payment_succeeded ? 'True' : 'False'}
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -92,6 +91,7 @@ const Order: React.FC<Props> = (props: Props) => {
 function renderStatusIcon(status: string) {
   status = status.replace('PAYMENT_STATUS_', '');
   switch (status) {
+    case 'INITIATED':
     case 'EXECUTED':
     case 'SETTLED':
     case 'ESTABLISHED':
@@ -108,8 +108,6 @@ function renderStatusIcon(status: string) {
       return <AlertErrorIcon className="w-5 h-5 text-plaid-red" />;
     case 'BLOCKED':
       return <LockIcon className="w-5 h-5 text-plaid-red" />;
-    case 'INITIATED':
-      return <InformationIcon className="w-5 h-5" />;
     default:
       return null;
   }

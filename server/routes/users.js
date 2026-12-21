@@ -23,7 +23,7 @@ const router = express.Router();
  */
 const computeBalance = orders =>
   orders.reduce((sum, order) => {
-    if (order.payment_executed) {
+    if (order.payment_succeeded) {
       // eslint-disable-next-line no-param-reassign
       sum += order.amount / 100;
     }

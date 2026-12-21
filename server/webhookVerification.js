@@ -2,9 +2,9 @@
  * @file Verifies that incoming webhooks actually came from Plaid.
  *
  * Why this exists: our /webhooks route trusts the request body to decide when to
- * mark a payment order as executed (which releases funds to the account balance).
+ * mark a payment order as succeeded (which releases funds to the account balance).
  * Without verification, anyone who can reach that endpoint could POST a forged
- * PAYMENT_STATUS_EXECUTED body and trigger that release without a real payment
+ * PAYMENT_STATUS_INITIATED body and trigger that release without a real payment
  * ever happening. Plaid signs every webhook body with a JWT in the
  * `Plaid-Verification` header so the receiver can check it wasn't forged or
  * tampered with in transit. See: https://plaid.com/docs/api/webhooks/webhook-verification/

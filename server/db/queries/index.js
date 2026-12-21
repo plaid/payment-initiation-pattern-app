@@ -12,7 +12,7 @@ const {
 const {
   retrieveOrdersByAccountIds,
   createOrder,
-  markOrderExecutedByPaymentId,
+  markOrderSucceededByPaymentId,
 } = require('./orders');
 const {
   createPaymentStatusUpdate,
@@ -30,7 +30,7 @@ module.exports = {
   // orders
   createOrder,
   retrieveOrdersByAccountIds,
-  markOrderExecutedByPaymentId,
+  markOrderSucceededByPaymentId,
   // payment status updates
   createPaymentStatusUpdate,
   retrievePaymentStatusUpdatesByPaymentIds,

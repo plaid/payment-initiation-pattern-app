@@ -37,9 +37,9 @@ const retrieveOrdersByAccountIds = async accountIds => {
   return rows;
 };
 
-const markOrderExecutedByPaymentId = async paymentId => {
+const markOrderSucceededByPaymentId = async paymentId => {
   const query = {
-    text: 'UPDATE orders SET payment_executed = true WHERE payment_id = $1',
+    text: 'UPDATE orders SET payment_succeeded = true WHERE payment_id = $1',
     values: [paymentId],
   };
   const { rows } = await db.query(query);
@@ -49,5 +49,5 @@ const markOrderExecutedByPaymentId = async paymentId => {
 module.exports = {
   createOrder,
   retrieveOrdersByAccountIds,
-  markOrderExecutedByPaymentId,
+  markOrderSucceededByPaymentId,
 };
