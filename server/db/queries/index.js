@@ -14,6 +14,7 @@ const {
   retrieveOrdersByAccountIds,
   createOrder,
   markOrderSucceededByPaymentId,
+  markOrderNotSucceededByPaymentId,
   updateOrderAdjustedReferenceByPaymentId,
 } = require('./orders');
 const {
@@ -34,6 +35,7 @@ module.exports = {
   createOrder,
   retrieveOrdersByAccountIds,
   markOrderSucceededByPaymentId,
+  markOrderNotSucceededByPaymentId,
   updateOrderAdjustedReferenceByPaymentId,
   // payment status updates
   createPaymentStatusUpdate,

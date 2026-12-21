@@ -183,7 +183,7 @@ router.post(
     /**
      * Plaid recommends persisting an object in your backend to track the state of a payment order while PAYMENT_STATUS_UPDATE webhooks come in.
      * In this example application we will only count a payment towards the account balance once the payment order has been marked as `payment_succeeded = true`.
-     * This happens in server/routes/webhooks.js when a PAYMENT_STATUS_UPDATE webhook with payment status PAYMENT_STATUS_INITIATED or PAYMENT_STATUS_EXECUTED comes in.
+     * This happens in server/routes/webhooks.js: a PAYMENT_STATUS_UPDATE webhook with payment status PAYMENT_STATUS_INITIATED or PAYMENT_STATUS_EXECUTED sets `payment_succeeded`, and one with PAYMENT_STATUS_REJECTED or PAYMENT_STATUS_FAILED resets it.
      */
     await createOrder(
       orderId,

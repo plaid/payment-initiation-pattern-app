@@ -7,6 +7,7 @@ const { asyncWrapper } = require('../middleware');
 const {
   createPaymentStatusUpdate,
   markOrderSucceededByPaymentId,
+  markOrderNotSucceededByPaymentId,
   updateOrderAdjustedReferenceByPaymentId,
 } = require('../db/queries');
 const { verifyWebhook } = require('../webhookVerification');
@@ -101,6 +102,18 @@ router.post(
             adjustedReference
           );
         }
+      }
+
+      /**
+       * A payment can still be rejected or fail after reaching INITIATED, so
+       * the money we credited above will never arrive. Undo the credit so the
+       * balance stops counting it.
+       */
+      if (
+        paymentStatus === 'PAYMENT_STATUS_REJECTED' ||
+        paymentStatus === 'PAYMENT_STATUS_FAILED'
+      ) {
+        await markOrderNotSucceededByPaymentId(paymentId);
       }
 
       /**
