@@ -54,7 +54,11 @@ const getOrCreateRecipientId = () => {
   return recipientIdPromise;
 };
 
-const getPlaidUserId = async userId => {
+const getOrCreatePlaidUserId = async userId => {
+  /**
+   * Read more about the user/create endpoint:
+   * https://plaid.com/docs/api/users/#usercreate
+   */
   const response = await plaid.user.create({
     client_user_id: `${userId}`,
     // with_upgraded_user is only needed by clients on the legacy User APIs.
@@ -101,7 +105,7 @@ router.post(
     const paymentReference = `order${orderId}`;
 
     const recipientId = await getOrCreateRecipientId();
-    const plaidUserId = await getPlaidUserId(userId);
+    const plaidUserId = await getOrCreatePlaidUserId(userId);
 
     /**
      * Plaid recommends using integers for arithmetic operations as accuracy might be lost when using floats.
@@ -157,17 +161,8 @@ router.post(
       country_codes: ['GB', 'DE', 'NL'], // Supported countries: https://plaid.com/docs/api/link/#link-token-create-request-country-codes
       user: {
         client_user_id: `${userId}`,
-        /**
-         * You optionally may pass additional fields which can help identify returning users which can improve conversion.
-         * name: {
-         *  given_name: '',
-         *  family_name: '',
-         * },
-         * email_address: '',
-         * email_address_verified_time: '',
-         * phone_number: '',
-         * phone_number_verified_time: '',
-         * */
+        // The end user's identity is passed to /user/create (see
+        // getOrCreatePlaidUserId), so no other user fields are needed here.
       },
       user_id: plaidUserId,
       products: ['payment_initiation'],
