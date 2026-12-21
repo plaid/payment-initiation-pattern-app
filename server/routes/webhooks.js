@@ -6,7 +6,8 @@ const router = express.Router();
 const { asyncWrapper } = require('../middleware');
 const {
   createPaymentStatusUpdate,
-  markOrderExecutedByPaymentId,
+  markOrderSucceededByPaymentId,
+  updateOrderAdjustedReferenceByPaymentId,
 } = require('../db/queries');
 const { verifyWebhook } = require('../webhookVerification');
 
@@ -18,12 +19,12 @@ router.post(
   '/',
   asyncWrapper(async (request, response) => {
     /**
-     * PAYMENT_STATUS_UPDATE webhooks are what tell us a payment reached
-     * PAYMENT_STATUS_EXECUTED, which we treat as authorization to release
-     * funds (see markOrderExecutedByPaymentId below). Since that's a real
-     * side effect, we only trust the body once we've confirmed Plaid signed
-     * it - otherwise this endpoint would let anyone forge that webhook and
-     * mark a payment executed without any money moving.
+     * PAYMENT_STATUS_UPDATE webhooks are what tell us a payment succeeded,
+     * which we treat as authorization to release funds (see
+     * markOrderSucceededByPaymentId below). Since that's a real side effect,
+     * we only trust the body once we've confirmed Plaid signed it - otherwise
+     * this endpoint would let anyone forge that webhook and mark a payment
+     * succeeded without any money moving.
      *
      * An alternative to verifying the JWT: don't trust the webhook body's
      * fields at all. Treat the webhook purely as a "something changed, go
@@ -49,8 +50,11 @@ router.post(
      * https://plaid.com/docs/api/products/payment-initiation/#payment_status_update
      */
     if (webhookCode === 'PAYMENT_STATUS_UPDATE') {
-      const { payment_id: paymentId, new_payment_status: paymentStatus } =
-        request.body;
+      const {
+        payment_id: paymentId,
+        new_payment_status: paymentStatus,
+        adjusted_reference: adjustedReference,
+      } = request.body;
       /**
        * It is not strictly required to persist payment status updates themselves but,
        * Plaid recommends doing so for auditability purposes.
@@ -62,16 +66,41 @@ router.post(
       );
 
       /**
-       * Plaid recommends only releasing funds when a payment reaches an EXECUTED state.
-       * Read more about all possible payment statuses here:
-       * https://plaid.com/docs/api/products/payment-initiation/#PaymentStatusUpdateWebhook-new-payment-status
+       * PAYMENT_STATUS_INITIATED is the primary success signal: for most EU banks
+       * and many UK banks it is the final status a payment reaches.
+       * PAYMENT_STATUS_EXECUTED is only a supplementary confirmation. It may
+       * arrive hours later or not at all, and some payments report it without
+       * ever reporting INITIATED. So we credit the order on whichever arrives
+       * first. Marking an order that has already succeeded is a no-op, so the
+       * balance isn't counted twice when both arrive.
+       *
+       * Neither status confirms that funds have reached the recipient account.
+       * To confirm receipt, match the incoming credit to the payment:
+       * https://plaid.com/docs/payment-initiation/reconciliation/
+       *
+       * Read more about payment statuses:
+       * https://plaid.com/docs/payment-initiation/payment-status/
        */
-      if (paymentStatus === 'PAYMENT_STATUS_EXECUTED') {
+      if (
+        paymentStatus === 'PAYMENT_STATUS_INITIATED' ||
+        paymentStatus === 'PAYMENT_STATUS_EXECUTED'
+      ) {
         /**
          * This payment order was created as part of the link token create process defined in:
          * - server/routes/payments.js
          */
-        markOrderExecutedByPaymentId(paymentId);
+        await markOrderSucceededByPaymentId(paymentId);
+
+        /**
+         * If the payer's bank needed a different reference, adjusted_reference is
+         * what it actually sent, so it's the value to match incoming credits on.
+         */
+        if (adjustedReference) {
+          await updateOrderAdjustedReferenceByPaymentId(
+            paymentId,
+            adjustedReference
+          );
+        }
       }
 
       /**

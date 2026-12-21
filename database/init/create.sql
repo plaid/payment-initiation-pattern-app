@@ -39,7 +39,9 @@ CREATE TABLE orders
   account_id integer NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   payment_id text UNIQUE NOT NULL,
   payment_reference text NOT NULL,
-  payment_executed boolean NOT NULL DEFAULT false,
+  adjusted_reference text,
+  end_to_end_id text,
+  payment_succeeded boolean NOT NULL DEFAULT false,
   amount integer NOT NULL,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
