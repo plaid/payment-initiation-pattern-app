@@ -189,7 +189,7 @@ router.post(
       orderId,
       accountId,
       paymentId,
-      paymentGetResponse.reference,
+      paymentReference,
       paymentGetResponse.end_to_end_id,
       amountCents
     );
