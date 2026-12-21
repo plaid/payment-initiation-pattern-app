@@ -3,6 +3,7 @@
  */
 
 const Boom = require('@hapi/boom');
+const { PlaidError } = require('plaid');
 
 /**
  * A higher-order function that wraps an async callback to properly trigger the
@@ -23,10 +24,13 @@ const errorHandler = (err, req, res, next) => {
   let error = err;
   console.log(error);
 
-  if (error.response) {
-    error = Boom.boomify(new Error(error.response.data.error_message), {
-      statusCode: error.response.status || 500,
-    });
+  if (error instanceof PlaidError) {
+    error = Boom.boomify(
+      new Error((error.body && error.body.error_message) || error.message),
+      {
+        statusCode: error.statusCode || 500,
+      }
+    );
   } else if (!error.isBoom) {
     error = Boom.badImplementation(error.message);
   }
