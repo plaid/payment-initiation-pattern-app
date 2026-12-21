@@ -12,7 +12,7 @@ const { verifyWebhook } = require('../webhookVerification');
 
 /**
  * Handles incoming webhooks from Plaid. Read more about webhooks:
- * https://plaid.com/docs/#webhooks
+ * https://plaid.com/docs/api/webhooks/
  */
 router.post(
   '/',
