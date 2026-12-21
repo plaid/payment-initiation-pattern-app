@@ -7,6 +7,7 @@ const { asyncWrapper } = require('../middleware');
 const {
   createPaymentStatusUpdate,
   markOrderSucceededByPaymentId,
+  markOrderNotSucceededByPaymentId,
   updateOrderAdjustedReferenceByPaymentId,
 } = require('../db/queries');
 const { verifyWebhook } = require('../webhookVerification');
@@ -71,8 +72,8 @@ router.post(
        * PAYMENT_STATUS_EXECUTED is only a supplementary confirmation. It may
        * arrive hours later or not at all, and some payments report it without
        * ever reporting INITIATED. So we credit the order on whichever arrives
-       * first. Marking an order that has already succeeded is a no-op, so the
-       * balance isn't counted twice when both arrive.
+       * first. Marking an order that has already succeeded again doesn't change
+       * the balance, so it isn't counted twice when both arrive.
        *
        * Neither status confirms that funds have reached the recipient account.
        * To confirm receipt, match the incoming credit to the payment:
@@ -101,6 +102,18 @@ router.post(
             adjustedReference
           );
         }
+      }
+
+      /**
+       * A payment can still be rejected or fail after reaching INITIATED, so
+       * the money we credited above will never arrive. Undo the credit so the
+       * balance stops counting it.
+       */
+      if (
+        paymentStatus === 'PAYMENT_STATUS_REJECTED' ||
+        paymentStatus === 'PAYMENT_STATUS_FAILED'
+      ) {
+        await markOrderNotSucceededByPaymentId(paymentId);
       }
 
       /**

@@ -52,7 +52,7 @@ const Order: React.FC<Props> = (props: Props) => {
                 <TableCell>{order.end_to_end_id}</TableCell>
               </TableRow>
               <TableRow>
-                <TableCell>Payment Initiated</TableCell>
+                <TableCell>Payment Succeeded</TableCell>
                 <TableCell>
                   {order.payment_succeeded ? 'True' : 'False'}
                 </TableCell>

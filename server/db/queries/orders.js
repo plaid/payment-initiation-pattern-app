@@ -69,6 +69,15 @@ const markOrderSucceededByPaymentId = async paymentId => {
   return rows;
 };
 
+const markOrderNotSucceededByPaymentId = async paymentId => {
+  const query = {
+    text: 'UPDATE orders SET payment_succeeded = false WHERE payment_id = $1',
+    values: [paymentId],
+  };
+  const { rows } = await db.query(query);
+  return rows;
+};
+
 const updateOrderAdjustedReferenceByPaymentId = async (
   paymentId,
   adjustedReference
@@ -86,5 +95,6 @@ module.exports = {
   createOrder,
   retrieveOrdersByAccountIds,
   markOrderSucceededByPaymentId,
+  markOrderNotSucceededByPaymentId,
   updateOrderAdjustedReferenceByPaymentId,
 };
