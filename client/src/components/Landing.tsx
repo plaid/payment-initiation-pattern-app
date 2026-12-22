@@ -29,7 +29,7 @@ const Landing: React.FC = () => {
           target="_blank"
           rel="noopener noreferrer"
           href="https://plaid.com/docs/payment-initiation/"
-          className="text-plaid-blue underline hover:text-plaid-blue/80"
+          className="text-sky-700 underline hover:text-sky-700/80"
         >
           account funding guide
         </a>

@@ -20,7 +20,7 @@ const TerminalWindow: React.FC = () => {
 
   return (
     <div className="fixed bottom-[-1px] left-0 right-0 z-[2147483647] rounded-threads shadow-threads lg:w-[56rem] lg:left-auto lg:right-[5.6rem] lg:bottom-0">
-      <div className="flex items-center justify-between px-4 py-[1.2rem] bg-black-1000 rounded-t-threads">
+      <div className="flex items-center justify-between px-4 py-[1.2rem] bg-sky-1000 rounded-t-threads">
         <button
           onClick={() => setOpen(!open)}
           className="text-[1.6rem] font-semibold text-white hover:text-gray-300 transition-colors text-left"

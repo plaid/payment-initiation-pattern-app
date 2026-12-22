@@ -94,7 +94,7 @@ const Modal: React.FC<ModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="px-4 py-2 text-[1.4rem] font-semibold text-white bg-black-1000 rounded-threads hover:bg-gray-800 disabled:opacity-50 transition-colors"
+              className="px-4 py-2 text-[1.4rem] font-semibold text-sky-1000 bg-minted-400 rounded-threads hover:bg-minted-450 disabled:opacity-50 transition-colors"
             >
               {confirmText}
             </button>

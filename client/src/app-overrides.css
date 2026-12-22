@@ -10,7 +10,7 @@ iframe[id*='plaid-link-iframe'] {
 }
 .Toastify__toast.toast__background {
   background: #ffffff;
-  color: #111111;
+  color: var(--color-sky-1000);
   font-size: 1.6rem;
   white-space: pre-line;
   padding-left: 0.8rem;
