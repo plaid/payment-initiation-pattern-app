@@ -5,9 +5,9 @@ const baseClasses =
 
 const variantClasses = {
   primary:
-    'text-white bg-black-1000 hover:bg-gray-800 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed',
+    'text-sky-1000 bg-minted-400 hover:bg-minted-450 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed',
   secondary:
-    'text-black-1000 border border-gray-400 hover:border-plaid-blue hover:text-plaid-blue',
+    'text-sky-1000 border border-gray-400 hover:border-sky-700 hover:text-sky-700',
 };
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

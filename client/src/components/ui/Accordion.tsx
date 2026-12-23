@@ -25,7 +25,7 @@ export const AccordionItem: React.FC<AccordionItemProps> = ({
     <button
       onClick={onChange}
       aria-expanded={isExpanded}
-      className="w-full flex items-center justify-between py-3 text-left text-[1.6rem] font-semibold hover:text-plaid-blue transition-colors"
+      className="w-full flex items-center justify-between py-3 text-left text-[1.6rem] font-semibold hover:text-sky-700 transition-colors"
     >
       <span>{label}</span>
       <svg

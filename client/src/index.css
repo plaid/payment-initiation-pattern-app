@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-black-1000: #111111;
+  --color-sky-1000: #00172e;
+  --color-sky-700: #07578d;
+  --color-minted-400: #42f0cd;
+  --color-minted-450: #10d1b7;
   --color-dark-gray: rgb(75, 75, 75);
   --color-plaid-red: #f44e66;
-  --color-plaid-blue: #0072cf;
   --color-plaid-green: #23d09c;
   --color-plaid-yellow: #f5a623;
-  --font-sans: 'Cern', 'Helvetica', 'Arial', sans-serif;
+  --font-sans: 'Plaid Sans', 'Cern', 'Helvetica', 'Arial', sans-serif;
   --font-mono: 'Inconsolata', 'Consolas', 'Courier', monospace;
-  --radius-threads: 0.2rem;
-  --shadow-threads: 0 0.2rem 0.4rem 0 rgba(17, 17, 17, 0.08);
+  --radius-threads: 0.8rem;
+  --shadow-threads: 0 0.2rem 0.4rem 0 rgba(0, 23, 46, 0.08);
 }
 
 @font-face {
@@ -79,7 +81,7 @@
     font-size: 62.5%; /* 1rem = 10px for easy rem math */
   }
   body {
-    @apply m-0 p-0 relative font-sans text-[1.6rem] leading-[2.4rem] text-black-1000;
+    @apply m-0 p-0 relative font-sans text-[1.6rem] leading-[2.4rem] text-sky-1000;
   }
   p, .p {
     font-size: 1.7rem;
