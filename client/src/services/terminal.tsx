@@ -26,20 +26,20 @@ const TerminalContext = createContext<TerminalContextShape>(
 );
 
 /**
- * @desc Maintains the currentUser context state and provides functions to update that state
+ * @desc Maintains the terminal context state and provides functions to update that state
  */
 export function TerminalProvider(props: React.PropsWithChildren) {
   const [terminalState, dispatch] = useReducer(reducer, initialState);
   /**
-   * @desc Requests details for a single User.
+   * @desc Appends an entry to the terminal state.
    */
   const append = useCallback(entry => {
     dispatch({ type: 'APPEND', entry: entry });
   }, []);
 
   /**
-   * @desc Builds a more accessible state shape from the Users data. useMemo will prevent
-   * these from being rebuilt on every render unless usersById is updated in the reducer.
+   * @desc Builds a more accessible state shape from the terminal data. useMemo will prevent
+   * these from being rebuilt on every render unless terminalState is updated in the reducer.
    */
   const value = useMemo(() => {
     return {
@@ -52,7 +52,7 @@ export function TerminalProvider(props: React.PropsWithChildren) {
 }
 
 /**
- * @desc Handles updates to the Users state as dictated by dispatched actions.
+ * @desc Handles updates to the terminal state as dictated by dispatched actions.
  */
 function reducer(state: TerminalState, action: TerminalAction): TerminalState {
   switch (action.type) {
@@ -77,13 +77,13 @@ function reducer(state: TerminalState, action: TerminalAction): TerminalState {
 }
 
 /**
- * @desc A convenience hook to provide access to the Users context state in components.
+ * @desc A convenience hook to provide access to the terminal context state in components.
  */
 export default function useTerminal() {
   const context = useContext(TerminalContext);
 
   if (!context) {
-    throw new Error(`useUsers must be used within a TerminalProvider`);
+    throw new Error(`useTerminal must be used within a TerminalProvider`);
   }
 
   return context;
